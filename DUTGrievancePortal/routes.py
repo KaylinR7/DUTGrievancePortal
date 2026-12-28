@@ -27,6 +27,14 @@ main_bp = Blueprint('main', __name__)
 staff_bp = Blueprint('staff', __name__, url_prefix='/staff')
 admin_bp = Blueprint('admin', __name__)
 
+@admin_bp.before_request
+def require_admin():
+    if not current_user.is_authenticated:
+        return redirect(url_for('main.login'))
+    if not current_user.is_admin:
+        flash('Unauthorized access', 'danger')
+        return redirect(url_for('main.dashboard'))
+
 @login_manager.user_loader
 def load_user(user_id):
     return User.query.get(int(user_id))
